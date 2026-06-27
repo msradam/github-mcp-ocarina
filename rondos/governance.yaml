@@ -1,0 +1,34 @@
+# Repo governance as tests. Point it at any repo and assert it meets policy:
+# it ships a license, it is documented, and it has real history. Read-only.
+# Set GITHUB_PERSONAL_ACCESS_TOKEN first (a read-only token is enough).
+keys:
+  owner: modelcontextprotocol
+  repo: servers
+
+server:
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-github"]
+  env:
+    GITHUB_PERSONAL_ACCESS_TOKEN: "{{env.GITHUB_PERSONAL_ACCESS_TOKEN}}"
+
+rondo:
+  - name: the repo ships a license
+    tool: get_file_contents
+    args: {owner: "{{owner}}", repo: "{{repo}}", path: LICENSE}
+    grab: .type
+    expect:
+      equals: "file"
+
+  - name: the repo is documented
+    tool: get_file_contents
+    args: {owner: "{{owner}}", repo: "{{repo}}", path: README.md}
+    grab: .type
+    expect:
+      equals: "file"
+
+  - name: the repo has commit history
+    tool: list_commits
+    args: {owner: "{{owner}}", repo: "{{repo}}", perPage: 1}
+    grab: .0.sha
+    expect:
+      matches: "^[0-9a-f]{40}$"

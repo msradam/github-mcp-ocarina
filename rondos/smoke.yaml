@@ -1,0 +1,16 @@
+# Can we reach GitHub through the MCP server with the token? The liveness gate.
+keys:
+  owner: modelcontextprotocol
+  repo: servers
+server:
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-github"]
+  env:
+    GITHUB_PERSONAL_ACCESS_TOKEN: "{{env.GITHUB_PERSONAL_ACCESS_TOKEN}}"
+rondo:
+  - name: read a known file
+    tool: get_file_contents
+    args: {owner: "{{owner}}", repo: "{{repo}}", path: README.md}
+    grab: .name
+    expect:
+      equals: "README.md"
