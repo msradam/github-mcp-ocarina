@@ -1,0 +1,21 @@
+# Audit several repositories against one shared policy by reusing a motif.
+# Each motif: include runs the same read-only checks with a different repo,
+# so the policy lives in one place. Read-only: run with --safe to guarantee it.
+server:
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-github"]
+  env:
+    GITHUB_PERSONAL_ACCESS_TOKEN: "{{env.GITHUB_PERSONAL_ACCESS_TOKEN}}"
+
+rondo:
+  - name: audit modelcontextprotocol/servers
+    motif: motifs/repo-checks.yaml
+    with:
+      owner: modelcontextprotocol
+      repo: servers
+
+  - name: audit modelcontextprotocol/python-sdk
+    motif: motifs/repo-checks.yaml
+    with:
+      owner: modelcontextprotocol
+      repo: python-sdk

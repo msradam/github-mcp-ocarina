@@ -1,0 +1,28 @@
+# A reusable, read-only policy fragment. Include it with `motif:` and pass
+# owner/repo via `with:` to audit any repository against the same checks.
+# It runs against the including rondo's GitHub server.
+keys:
+  owner: modelcontextprotocol
+  repo: servers
+
+rondo:
+  - name: ships a license
+    tool: get_file_contents
+    args: {owner: "{{owner}}", repo: "{{repo}}", path: LICENSE}
+    grab: .type
+    expect:
+      equals: "file"
+
+  - name: is documented
+    tool: get_file_contents
+    args: {owner: "{{owner}}", repo: "{{repo}}", path: README.md}
+    grab: .type
+    expect:
+      equals: "file"
+
+  - name: has commit history
+    tool: list_commits
+    args: {owner: "{{owner}}", repo: "{{repo}}", perPage: 1}
+    grab: .0.sha
+    expect:
+      matches: "^[0-9a-f]{40}$"
